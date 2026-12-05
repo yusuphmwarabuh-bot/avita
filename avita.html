@@ -1,0 +1,181 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>AVITA CASHEWS Operations</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#14532d">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f1f5f2;--card:#fff;--tx:#0f172a;--mu:#64748b;--g:#14532d;--g2:#166534;--ac:#d4a017;--bd:#d9e2dc;--bad:#b91c1c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1410;--card:#13211a;--tx:#e8f0ea;--mu:#94a3a0;--g:#22c55e;--g2:#16a34a;--bd:#24382d;--bad:#f87171}}
+*{box-sizing:inherit}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+header{background:#14532d;color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+header b{font-size:16px}header small{display:block;opacity:.8;font-size:11px}
+.logo{width:40px;height:40px;border-radius:10px;background:#0f3d22;display:grid;place-items:center;font-size:22px;overflow:hidden}
+.logo img{width:100%;height:100%;object-fit:cover}
+select,input,button{font:inherit}
+.sel{margin-left:auto;background:#0f3d22;color:#fff;border:1px solid #2f6f48;border-radius:8px;padding:6px}
+main{padding:12px;max-width:520px;margin:auto}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:12px}
+h3{margin:0 0 8px;font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu)}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.st{background:var(--g);color:#fff;border-radius:10px;padding:8px;text-align:center}.st small{display:block;font-size:10px;opacity:.85}.st b{font-size:15px}
+input[type=text],input[type=number],input[type=date],input[type=password],select.f{width:100%;padding:11px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:16px}
+label{font-size:12px;color:var(--mu);display:block;margin:6px 0 3px}
+.b{background:var(--g2);color:#fff;border:0;border-radius:10px;padding:12px;min-height:44px;width:100%;font-weight:600}
+.b.s{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}.b.w{background:#25d366;color:#04210f}
+.step{display:flex;gap:8px;align-items:center}.step button{width:56px;flex:none}.step input{text-align:center;font-size:22px;font-weight:700}
+.warn{background:#fef3c7;color:#78350f;border-radius:10px;padding:8px;margin-top:8px;font-size:13px}
+.pill{font-size:11px;background:#22c55e33;border-radius:99px;padding:2px 8px;margin-left:6px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav button{flex:1;border:0;background:none;color:var(--mu);padding:10px 0;font-size:12px;min-height:54px}nav button.on{color:var(--g2);font-weight:700}
+.row{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--bd);font-size:14px}
+.tabs{overflow-x:auto}canvas{width:100%;border-radius:10px}
+#modal{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;z-index:9}#modal.on{display:flex}
+#modal>div{background:var(--card);width:100%;max-width:520px;margin:auto;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+#toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:8px 14px;border-radius:99px;z-index:20;display:none;font-size:13px}
+</style></head><body>
+<header><div class="logo" id="lg">🌿</div><div><b>AVITA CASHEWS</b><small id="hs"></small></div>
+<select class="sel" id="role"><option>Viewer</option><option>Register</option><option>Accountant</option></select></header>
+<main id="m"></main><div id="toast"></div><div id="modal"><div id="mb"></div></div>
+<nav id="nv"></nav>
+<script>
+// Logo: place 1000374054.jpg beside this file (or change LOGO below). Falls back to a leaf emoji.
+const LOGO='1000374054.jpg';
+(()=>{const i=new Image();i.onload=()=>{$('#lg').innerHTML='';$('#lg').append(i)};i.src=LOGO})();
+const $=s=>document.querySelector(s);
+const N=(n,d=1)=>(+n||0).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const RECOV=['Staff Advances & Allowances','Customer Refunds / Loans'];
+const OPS=['Staff Welfare & Meals','Maintenance & Construction','Equipment & Facility','Cashew Procurement / Field','Office & Admin'];
+function seed(){const days={};
+[['17',778.4,43],['18',1401.5,62],['19',1801.45,77],['20',1276.04,60],['21',1039,52],['22',1290.64,55],['23',1868.77,85],['24',1422.4,58],['25',1235.2,54],['26',1457,62],['27',1426.7,52],['28',1039.2,48],['29',1235.2,50],['30',1096.5,47]].forEach(([d,kg,c])=>days['2026-11-'+d]={cust:c,kg,mode:'d',pages:[0,0,0,0],dA:0,dB:0,un:0,locked:true});
+days['2026-12-01']={cust:67,kg:1555.8,mode:'d',pages:[0,0,0,0],dA:1555.8,dB:0,un:0,locked:true};
+days['2026-12-02']={cust:57,kg:1217,mode:'d',pages:[0,0,0,0],dA:1217,dB:0,un:0,locked:true};
+days['2026-12-03']={cust:108,kg:2196.4,mode:'t',pages:[629.3,526.4,656.8,383.9],dA:1440.6,dB:755.8,un:0,locked:true};
+days['2026-12-04']={cust:69,kg:1646.9,mode:'t',pages:[693.5,715.2,238.2,0],dA:0,dB:668.7,un:978.2,locked:false};
+const e=(d,cat,desc,amt)=>({d:'2026-11-'+d,cat,desc,amt});
+const exp=[e(21,OPS[0],'Daily expenses 21 Nov',7000),e(22,OPS[0],'Daily expenses 22 Nov',13000),e(23,OPS[1],'Daily expenses 23 Nov',37000),e(24,OPS[1],'Daily expenses 24 Nov',113000),
+e(25,RECOV[1],'Customer loan refund',45000),e(25,RECOV[0],'Mr. Andrea',20000),e(25,OPS[0],'Other expenses 25 Nov',74200),e(26,OPS[2],'Daily expenses 26 Nov',121000),e(27,OPS[4],'Daily expenses 27 Nov',3000),
+e(28,RECOV[0],'Dotto advance',10000),e(28,RECOV[0],'Johaness advance',10000),e(28,OPS[3],'Other expenses 28 Nov',88500)];
+return{rate:400,pin:'1234',days,exp,audit:[],feed:['Seed data loaded (17 Nov – 4 Dec 2026)']}}
+let S;try{S=JSON.parse(localStorage.avita)}catch(e){}if(!S)S=seed();
+let role='Viewer',tab='today',date='2026-12-04',pinUntil=0,shows='';
+let cfg;try{cfg=JSON.parse(localStorage.avitaCloud)}catch(e){}
+let tok='',st=cfg?'q':'l',cache={},aSent=0,ready=0,es,tm;
+const bd=()=>({l:'● Local only',q:'⏳ Offline • Queued',s:'⟳ Syncing...',o:'● Online • Live Synced'})[st];
+const pill=()=>{const p=document.querySelector('.pill');if(p)p.textContent=bd()};
+const q=p=>cfg.url.replace(/\/$/,'')+'/avita'+p+'.json?auth='+tok;
+const save=loc=>{try{localStorage.avita=JSON.stringify(S)}catch(e){}if(!loc)push()};
+function diff(){const u={},j=JSON.stringify,ops=S.exp.filter(e=>!RECOV.includes(e.cat)),rec=S.exp.filter(e=>RECOV.includes(e.cat));
+ Object.keys(S.days).forEach(d=>{if(cache['days/'+d]!==j(S.days[d]))u['days/'+d]=S.days[d]});
+ if(cache.expOps!==j(ops))u.expOps=ops;if(cache.expRec!==j(rec))u.expRec=rec;if(cache.rate!==j(S.rate))u.rate=S.rate;
+ S.audit.slice(aSent).forEach(a=>u['audit/'+a.t.replace(/\W/g,'')]=a);return u}
+async function push(){if(!cfg||!tok)return;if(!navigator.onLine){st='q';return pill()}
+ const u=diff();if(!Object.keys(u).length)return;st='s';pill();
+ try{const r=await fetch(q(''),{method:'PATCH',body:JSON.stringify(u)});
+  if(r.status===401||r.status===403){toast('Blocked by security rules');await pull();return}
+  if(!r.ok)throw 0;Object.keys(u).forEach(k=>{if(k.slice(0,5)!=='audit')cache[k]=JSON.stringify(u[k])});aSent=S.audit.length;st='o'}catch(e){st='q'}pill()}
+async function pull(first){try{const v=await(await fetch(q(''))).json();if(v&&v.error)throw 0;
+ if(!first&&Object.keys(diff()).length)await push();
+ if(!v){if(first)await push();return}
+ S.days=v.days||{};S.exp=[...(v.expOps||[]),...(v.expRec||[])].sort((a,b)=>a.d<b.d?-1:1);S.rate=v.rate||400;
+ S.audit=Object.values(v.audit||{}).sort((a,b)=>a.t<b.t?-1:1);aSent=S.audit.length;
+ S.feed=S.audit.slice(-8).reverse().map(a=>a.role+' updated '+a.field+' ('+a.date+')');
+ cache={};Object.keys(S.days).forEach(d=>cache['days/'+d]=JSON.stringify(S.days[d]));cache.expOps=JSON.stringify(v.expOps||[]);cache.expRec=JSON.stringify(v.expRec||[]);cache.rate=JSON.stringify(S.rate);
+ save(1);st='o';pill();render()}catch(e){st='q';pill();if(first)throw e}}
+function conn(){if(es)es.close();es=new EventSource(q(''));es.addEventListener('put',()=>ready&&pull());es.addEventListener('patch',()=>ready&&pull());es.onerror=()=>{st='q';pill()}}
+async function auth(em,pw){let r,j;
+ if(em){r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+cfg.key,{method:'POST',body:JSON.stringify({email:em,password:pw,returnSecureToken:true})});j=await r.json();if(!j.idToken)throw 0;cfg.rt=j.refreshToken;tok=j.idToken}
+ else{r=await fetch('https://securetoken.googleapis.com/v1/token?key='+cfg.key,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+cfg.rt});j=await r.json();if(!j.id_token)throw 0;tok=j.id_token}
+ localStorage.avitaCloud=JSON.stringify(cfg);
+ const c=JSON.parse(atob(tok.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
+ if(c.role==='register'||c.role==='accountant'){role=c.role[0].toUpperCase()+c.role.slice(1);$('#role').disabled=true}}
+function loop(){clearInterval(tm);tm=setInterval(async()=>{try{await auth();conn()}catch(e){}},3000000)}
+async function start(){try{await auth();await pull(true);ready=1;conn();loop()}catch(e){st='q';pill()}}
+function cloudUI(){$('#mb').innerHTML='<h3>Cloud sync (Firebase)</h3><label>Realtime Database URL</label><input type="text" id="cu" placeholder="https://xxx-default-rtdb.firebaseio.com" value="'+(cfg?cfg.url:'')+'"><label>Web API key</label><input type="text" id="ck" value="'+(cfg?cfg.key:'')+'"><label>Email</label><input type="text" id="ce"><label>Password</label><input type="password" id="cp"><div class="g2" style="margin-top:10px"><button class="b s" onclick="cm()">Cancel</button><button class="b" onclick="conCloud()">Test & Connect</button></div>';$('#modal').classList.add('on')}
+async function conCloud(){cfg={url:$('#cu').value.trim(),key:$('#ck').value.trim()};try{await auth($('#ce').value.trim(),$('#cp').value);await pull(true);ready=1;conn();loop();cm();toast('Connected');render()}catch(e){toast('Failed: check URL, key and login');cfg=null}}
+const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2200)};
+const D=d=>S.days[d]||{cust:0,kg:0,mode:'d',pages:[0,0,0,0],dA:0,dB:0,un:0,locked:false};
+const act=()=>Object.keys(S.days).filter(d=>S.days[d].kg>0).sort();
+const prevOf=d=>{const a=act().filter(x=>x<d);return a.length?a[a.length-1]:null};
+const last5=d=>act().filter(x=>x<=d).slice(-5);
+function ask(cb){$('#mb').innerHTML='<h3>Manager PIN</h3><input type="password" id="pi" inputmode="numeric" placeholder="PIN"><div class="g2" style="margin-top:10px"><button class="b s" onclick="cm()">Cancel</button><button class="b" id="pk">Unlock</button></div>';$('#modal').classList.add('on');
+$('#pk').onclick=()=>{if($('#pi').value===S.pin){pinUntil=Date.now()+300000;cm();cb(true)}else toast('Wrong PIN')}}
+const cm=()=>$('#modal').classList.remove('on');
+// guarded edit: sec = Register|Accountant, prot = needs PIN
+function edit(sec,prot,field,old,nw,fn){
+ if(role!==sec){toast('Read-only: need '+sec+' role');render();return}
+ const go=pin=>{fn();S.audit.push({t:new Date().toISOString(),role,pin,date,field,old,nw});S.feed.unshift(role+' updated '+field+' ('+date+')');S.feed=S.feed.slice(0,8);save();render()};
+ if(prot&&Date.now()>pinUntil)ask(()=>go(true));else go(prot)}
+const lockedDay=()=>D(date).locked;
+function setDay(field,val){const d=D(date);const old=d[field];
+ edit('Register',lockedDay(),field,old,val,()=>{const x=S.days[date]=D(date);x[field]=val;if(x.mode==='t')x.kg=x.pages.reduce((a,b)=>a+b,0)})}
+function addMid(){const kg=+$('#mk').value||0,c=+$('#mc').value||0;cm();const d=D(date);
+ edit('Register',lockedDay(),'mid-day add',d.kg,d.kg+kg,()=>{const x=S.days[date]=D(date);x.kg=+(x.kg+kg).toFixed(2);x.cust+=c;if(x.mode==='t')x.pages[3]+=kg})}
+function mid(){$('#mb').innerHTML='<h3>Quick mid-day adjustment</h3><label>Add weight (kg)</label><input type="number" id="mk" inputmode="decimal" value="0"><label>Add customers</label><input type="number" id="mc" inputmode="numeric" value="1"><div class="g2" style="margin-top:10px"><button class="b s" onclick="cm()">Cancel</button><button class="b" onclick="addMid()">Add</button></div>';$('#modal').classList.add('on')}
+function dod(d){const p=prevOf(d);const cur=D(d).kg;if(!p)return{p:null,ch:0,pc:0};const pv=D(p).kg;return{p,ch:cur-pv,pc:(cur-pv)/pv*100}}
+function render(){
+ $('#role').value=role;$('#hs').innerHTML=role+' · '+date+' · '+(lockedDay()?'🔒 Locked':'Open')+'<span class="pill">'+bd()+'</span>';
+ $('#nv').innerHTML=[['today','Today'],['trend','5-Day Trend'],['exp','Expenses'],['rep','Reports']].map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="tab='${k}';render()">${l}</button>`).join('');
+ $('#m').innerHTML=({today:vToday,trend:vTrend,exp:vExp,rep:vRep})[tab]();if(tab==='rep')drawCard();if(tab==='trend')window.scrollTo(0,0)}
+const feed=()=>`<div class="c"><h3>Live update feed</h3>${S.feed.slice(0,3).map(f=>'<div class="row">'+f+'</div>').join('')}</div>`;
+function vToday(){const d=D(date),tot=d.kg*S.rate,df=d.kg-d.dA-d.dB-d.un,v=dod(date);const ro=role!=='Register'?'disabled':'';
+ return feed()+`<div class="c"><label>Reporting date</label><input type="date" value="${date}" onchange="date=this.value;render()">
+ <div class="g3" style="margin-top:10px"><div class="st"><small>TOTAL WEIGHT</small><b>${N(d.kg)} kg</b></div><div class="st"><small>CUSTOMERS</small><b>${d.cust}</b></div><div class="st"><small>AMOUNT TZS</small><b>${N(tot,0)}</b></div></div>
+ <div class="row"><span>Avg per customer</span><b>${d.cust?N(d.kg/d.cust,2):'0.00'} kg / ${d.cust?N(tot/d.cust,0):0} TZS</b></div>
+ <div class="row"><span>vs previous active day${v.p?' ('+v.p+')':''}</span><b style="color:${v.ch>=0?'var(--g2)':'var(--bad)'}">${v.ch>=0?'↑ +':'↓ '}${N(v.pc,2)}% (${N(Math.abs(v.ch))} kg)</b></div></div>
+ <div class="c"><h3>Customers (farmers)</h3><div class="step"><button class="b s" ${ro} onclick="setDay('cust',Math.max(0,${d.cust}-1))">−1</button><input type="number" ${ro} value="${d.cust}" onchange="setDay('cust',+this.value)"><button class="b" ${ro} onclick="setDay('cust',${d.cust}+1)">+1</button></div>
+ <h3 style="margin-top:12px">Weight</h3><div class="g2"><button class="b ${d.mode==='d'?'':'s'}" ${ro} onclick="setDay('mode','d')">Direct kg</button><button class="b ${d.mode==='t'?'':'s'}" ${ro} onclick="setDay('mode','t')">Tally pages</button></div>
+ ${d.mode==='d'?`<label>Total weight (kg)</label><input type="number" inputmode="decimal" step="0.1" ${ro} value="${d.kg}" onchange="setDay('kg',+this.value)">`:
+ d.pages.map((p,i)=>`<label>Page ${i+1} (kg) → ${N(p*S.rate,0)} TZS</label><input type="number" inputmode="decimal" ${ro} value="${p}" onchange="pg(${i},+this.value)">`).join('')}
+ <button class="b s" style="margin-top:10px" ${ro} onclick="mid()">⚡ Quick mid-day adjustment</button></div>
+ <div class="c"><h3>Dryer allocation</h3><div class="g3"><div><label>Dryer A kg</label><input type="number" ${ro} value="${d.dA}" onchange="setDay('dA',+this.value)"></div><div><label>Dryer B kg</label><input type="number" ${ro} value="${d.dB}" onchange="setDay('dB',+this.value)"></div><div><label>Unassigned</label><input type="number" ${ro} value="${d.un}" onchange="setDay('un',+this.value)"></div></div>
+ <button class="b s" style="margin-top:8px" ${ro} onclick="allA()">All to Dryer A</button>
+ ${Math.abs(df)>0.05?`<div class="warn">⚠ A + B + Unassigned differs from total by ${N(df)} kg</div>`:''}${d.dA>1433?'<div class="warn">Dryer A above ~1,433 kg benchmark</div>':''}${dup(date)}</div>
+ <div class="c"><button class="b" onclick="lockDay()">${d.locked?'🔓 Reopen day (PIN)':'🔒 Close / lock day (PIN)'}</button>
+ <h3 style="margin-top:14px">Settings (PIN protected)</h3><button class="b s" onclick="setRate()">Buying rate: ${S.rate} TZS/kg – change</button><button class="b s" style="margin-top:8px" onclick="setPin()">Change Manager PIN</button><button class="b s" style="margin-top:8px" onclick="cloudUI()">☁ Cloud sync: ${bd()}</button></div>`}
+function dup(d){const x=D(d).kg;const o=Object.keys(S.days).filter(k=>k!==d&&Math.abs(S.days[k].kg-x)<.01&&x>0);return o.length?`<div class="warn">Audit: same total as ${o.join(', ')}</div>`:''}
+function pg(i,v){const d=D(date);const p=[...d.pages];p[i]=v;edit('Register',lockedDay(),'page'+(i+1),d.pages[i],v,()=>{const x=S.days[date]=D(date);x.pages=p;x.kg=+p.reduce((a,b)=>a+b,0).toFixed(2)})}
+function allA(){const d=D(date);edit('Register',lockedDay(),'All to Dryer A',d.dA,d.kg,()=>{const x=S.days[date]=D(date);x.dA=x.kg;x.dB=0;x.un=0})}
+function lockDay(){const d=D(date);if(role==='Viewer'){toast('Read-only');return}ask(()=>{const x=S.days[date]=D(date);x.locked=!x.locked;S.audit.push({t:new Date().toISOString(),role,pin:true,date,field:'locked',old:d.locked,nw:x.locked});S.feed.unshift(role+(x.locked?' locked ':' reopened ')+date);save();render()})}
+function setRate(){if(role==='Viewer'){toast('Read-only');return}ask(()=>{$('#mb').innerHTML='<h3>New rate (TZS/kg)</h3><input type="number" id="nr" value="'+S.rate+'"><button class="b" style="margin-top:10px" onclick="S.audit.push({t:new Date().toISOString(),role,pin:true,date,field:\'rate\',old:S.rate,nw:+$(\'#nr\').value});S.rate=+$(\'#nr\').value||400;save();cm();render()">Save</button>';$('#modal').classList.add('on')})}
+function setPin(){if(role==='Viewer'){toast('Read-only');return}ask(()=>{$('#mb').innerHTML='<h3>New PIN</h3><input type="password" id="np"><button class="b" style="margin-top:10px" onclick="if($(\'#np\').value.length>=4){S.pin=$(\'#np\').value;save();cm();toast(\'PIN updated\')}else toast(\'Min 4 digits\')">Save</button>';$('#modal').classList.add('on')})}
+function vTrend(){const ds=last5(date);if(!ds.length)return'<div class="c">No data</div>';const mx=Math.max(...ds.map(d=>D(d).kg));const W=360,H=240,bw=44,gap=(W-bw*ds.length)/(ds.length+1);
+ let s=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;ds.forEach((d,i)=>{const kg=D(d).kg,h=kg/mx*150,x=gap+i*(bw+gap),y=190-h;
+ s+=`<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="6" fill="${d===date?'#d4a017':'#16a34a'}"/><text x="${x+bw/2}" y="${y-5}" font-size="10" text-anchor="middle" fill="currentColor">${N(kg)}</text><text x="${x+bw/2}" y="208" font-size="10" text-anchor="middle" fill="currentColor">${d.slice(5)}</text>`;
+ if(i){const pk=D(ds[i-1]).kg;s+=`<text x="${x-gap/2}" y="${y-22}" font-size="18" text-anchor="middle" fill="${kg>=pk?'#16a34a':'#b91c1c'}">${kg>=pk?'↑':'↓'}</text>`}});
+ return feed()+`<div class="c"><h3>Cashew weight trend · last ${ds.length} active days</h3>${s}</svg></div>`}
+function vExp(){const gross=Object.values(S.days).reduce((a,d)=>a+d.kg*S.rate,0);const op=S.exp.filter(e=>!RECOV.includes(e.cat)).reduce((a,e)=>a+e.amt,0),rc=S.exp.filter(e=>RECOV.includes(e.cat)).reduce((a,e)=>a+e.amt,0);
+ const ro=role!=='Accountant'?'disabled':'';
+ return feed()+`<div class="c"><div class="row"><span>Gross intake</span><b>${N(gross,0)}</b></div><div class="row"><span>Operating expenses</span><b>${N(op,0)}</b></div><div class="row"><span>Recoverable advances/loans</span><b>${N(rc,0)}</b></div><div class="row"><span>Total outflows</span><b>${N(op+rc,0)}</b></div><div class="row"><span><b>Net cash balance</b></span><b>${N(gross-op-rc,0)} TZS</b></div></div>
+ <div class="c"><h3>Add entry ${role==='Accountant'?'':'(Accountant only)'}</h3><input type="date" id="ed" value="${date}"><select class="f" id="ec" style="margin-top:6px">${[...OPS,...RECOV].map(c=>'<option>'+c+'</option>').join('')}</select><input type="text" id="edsc" placeholder="Description" style="margin-top:6px"><input type="number" id="ea" inputmode="numeric" placeholder="Amount TZS" style="margin-top:6px"><button class="b" style="margin-top:8px" ${ro} onclick="addExp()">Add (recoverable needs PIN)</button></div>
+ <div class="c"><h3>Ledger (${S.exp.length})</h3>${[...S.exp].reverse().map((e,i)=>`<div class="row"><span>${e.d.slice(5)} · ${e.desc}<br><small style="color:var(--mu)">${e.cat}</small></span><b>${N(e.amt,0)}</b></div>`).join('')}</div>`}
+function addExp(){const e={d:$('#ed').value,cat:$('#ec').value,desc:$('#edsc').value||$('#ec').value,amt:+$('#ea').value||0};if(!e.amt){toast('Enter amount');return}
+ edit('Accountant',RECOV.includes(e.cat)||D(e.d).locked&&false,'expense',0,e.amt,()=>S.exp.push(e))}
+function waText(d){const x=D(d),v=dod(d);return`*AVITA CASHEWS – CUSTOMER RECEIVING REPORT*\n📅 ${fd(d)}\n\nTotal weight: ${N(x.kg)} kg\nCustomers: ${x.cust} farmers\nTotal amount: ${N(x.kg*S.rate,0)} TZS\nChange: ${v.ch>=0?'+':''}${N(v.pc,2)}% (${v.ch>=0?'Increase':'Decrease'} ${N(Math.abs(v.ch))} kg)\nDryer A = ${N(x.dA)} kg\nDryer B = ${N(x.dB)} kg${x.un>0?'\nUnassigned = '+N(x.un)+' kg':''}\nAverage = ${x.cust?N(x.kg/x.cust,2):0} kg/customer`}
+const MN=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];const fd=d=>{const[y,m,dd]=d.split('-');return dd+' '+MN[+m-1]+' '+y};
+function monthText(){const m=date.slice(0,7),ks=Object.keys(S.days).filter(k=>k.startsWith(m));const kg=ks.reduce((a,k)=>a+S.days[k].kg,0),c=ks.reduce((a,k)=>a+S.days[k].cust,0);return`*AVITA CASHEWS – ${MN[+m.slice(5)-1]} ${m.slice(0,4)} SUMMARY*\nDays: ${ks.length}\nWeight: ${N(kg)} kg\nFarmers: ${c}\nPayout: ${N(kg*S.rate,0)} TZS`}
+function vRep(){return`<div class="c"><h3>Customer receiving report</h3><input type="date" value="${date}" onchange="date=this.value;render()" style="margin-bottom:8px"><canvas id="cv" width="1200" height="675"></canvas>
+ <button class="b" style="margin-top:8px" onclick="dl()">⬇ Download PNG card</button><div class="g2" style="margin-top:8px"><button class="b s" onclick="navigator.clipboard.writeText(waText(date)).then(()=>toast('Copied'))">Copy WhatsApp text</button><button class="b w" onclick="window.open('https://wa.me/?text='+encodeURIComponent(waText(date)))">Share on WhatsApp</button></div>
+ <div class="g2" style="margin-top:8px"><button class="b s" onclick="navigator.clipboard.writeText(monthText()).then(()=>toast('Copied'))">Copy monthly text</button><button class="b w" onclick="window.open('https://wa.me/?text='+encodeURIComponent(monthText()))">Share monthly</button></div>
+ <button class="b s" style="margin-top:8px" onclick="xl()">📊 Export .xlsx workbook</button></div>`}
+function drawCard(){const cv=$('#cv'),g=cv.getContext('2d'),x=D(date),v=dod(date);g.fillStyle='#1e293b';g.fillRect(0,0,1200,675);g.fillStyle='#14532d';g.fillRect(0,0,1200,110);
+ g.fillStyle='#d4a017';g.beginPath();g.arc(70,55,34,0,7);g.fill();g.fillStyle='#fff';g.font='bold 34px sans-serif';g.fillText('AVITA CASHEWS',125,52);g.font='20px sans-serif';g.fillText('CUSTOMER RECEIVING REPORT',125,86);g.textAlign='right';g.font='bold 28px sans-serif';g.fillText(fd(date),1160,65);g.textAlign='left';
+ [['TOTAL WEIGHT',N(x.kg)+' kg'],['NUMBER OF CUSTOMERS',x.cust+' farmers'],['TOTAL AMOUNT',N(x.kg*S.rate,0)+' TZS']].forEach(([l,t],i)=>{g.fillStyle='#166534';g.fillRect(30+i*390,130,360,95);g.fillStyle='#bbf7d0';g.font='16px sans-serif';g.fillText(l,45+i*390,160);g.fillStyle='#fff';g.font='bold 32px sans-serif';g.fillText(t,45+i*390,205)});
+ g.fillStyle='#e2e8f0';g.font='bold 18px sans-serif';g.fillText('CASHEW WEIGHT TREND',30,260);const ds=last5(date),mx=Math.max(1,...ds.map(d=>D(d).kg));const bw=70,gp=(700-bw*ds.length)/(ds.length+1);
+ ds.forEach((d,i)=>{const k=D(d).kg,h=k/mx*220,bx=30+gp+i*(bw+gp),by=560-h;g.fillStyle=d===date?'#d4a017':'#22c55e';g.fillRect(bx,by,bw,h);g.fillStyle='#fff';g.font='15px sans-serif';g.textAlign='center';g.fillText(N(k),bx+bw/2,by-8);g.fillText(d.slice(5),bx+bw/2,582);
+ if(i){const pk=D(ds[i-1]).kg;g.font='bold 26px sans-serif';g.fillStyle=k>=pk?'#4ade80':'#f87171';g.fillText(k>=pk?'↑':'↓',bx-gp/2,by-28)}g.textAlign='left'});
+ g.fillStyle='#14532d';g.fillRect(770,250,400,330);g.fillStyle='#bbf7d0';g.font='16px sans-serif';g.fillText('WEIGHT CHANGE',790,285);g.fillStyle=v.ch>=0?'#4ade80':'#f87171';g.font='bold 40px sans-serif';g.fillText((v.ch>=0?'+':'')+N(v.pc,2)+'%',790,332);g.fillStyle='#fff';g.font='20px sans-serif';g.fillText((v.ch>=0?'INCREASE: ':'DECREASE: ')+N(Math.abs(v.ch))+' kg',790,365);
+ g.fillStyle='#bbf7d0';g.font='16px sans-serif';g.fillText('DRYER QUANTITY',790,415);g.fillStyle='#fff';g.font='22px sans-serif';g.fillText('Dryer A = '+N(x.dA)+' kg',790,452);g.fillText('Dryer B = '+N(x.dB)+' kg',790,486);if(x.un>0)g.fillText('Unassigned = '+N(x.un)+' kg',790,520);
+ g.fillStyle='#14532d';g.fillRect(0,610,1200,65);g.fillStyle='#fff';g.font='bold 28px sans-serif';g.textAlign='center';g.fillText('AVERAGE WEIGHT = '+(x.cust?N(x.kg/x.cust,2):'0.00')+' kg/customer',600,652);g.textAlign='left'}
+function dl(){$('#cv').toBlob(b=>{const f=new File([b],'avita-'+date+'.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{})}else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click()}})}
+function xl(){if(!window.XLSX){toast('XLSX lib not loaded');return}const ds=Object.keys(S.days).sort();
+ const inc=[['Date','Customers','Weight kg','Amount TZS','Dryer A','Dryer B','Unassigned']].concat(ds.map((d,i)=>{const x=S.days[d];return[d,x.cust,x.kg,{t:'n',f:`C${i+2}*${S.rate}`},x.dA,x.dB,x.un]}));
+ const ex=[['Date','Category','Description','Amount TZS','Type']].concat(S.exp.map(e=>[e.d,e.cat,e.desc,e.amt,RECOV.includes(e.cat)?'Recoverable':'Operating']));
+ const adv=[['Date','Category','Description','Amount TZS']].concat(S.exp.filter(e=>RECOV.includes(e.cat)).map(e=>[e.d,e.cat,e.desc,e.amt]));
+ const sm=[['Metric','Value'],['Total weight kg',{t:'n',f:"SUM('Income Ledger'!C2:C500)"}],['Total customers',{t:'n',f:"SUM('Income Ledger'!B2:B500)"}],['Gross intake TZS',{t:'n',f:"SUM('Income Ledger'!D2:D500)"}],['Avg kg/day',{t:'n',f:"AVERAGE('Income Ledger'!C2:C500)"}],['Operating expenses',{t:'n',f:"SUMIF('Expenses Ledger'!E2:E500,\"Operating\",'Expenses Ledger'!D2:D500)"}],['Recoverable outflows',{t:'n',f:"SUMIF('Expenses Ledger'!E2:E500,\"Recoverable\",'Expenses Ledger'!D2:D500)"}],['Recoverable item count',{t:'n',f:"COUNTIF('Expenses Ledger'!E2:E500,\"Recoverable\")"}],['Net cash balance',{t:'n',f:'B4-B6-B7'}]];
+ const wb=XLSX.utils.book_new();[['Executive Summary',sm],['Income Ledger',inc],['Expenses Ledger',ex],['Advances & Loans',adv]].forEach(([n,a])=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),n));
+ const out=XLSX.write(wb,{bookType:'xlsx',type:'array'});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out]));a.download='avita-cashews.xlsx';a.click()}
+$('#role').onchange=e=>{role=e.target.value;render()};
+window.addEventListener('online',()=>push());
+render();if(cfg&&cfg.rt)start();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
