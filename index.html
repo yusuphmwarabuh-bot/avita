@@ -87,7 +87,8 @@ async function auth(em,pw){let r,j;
  else{r=await fetch('https://securetoken.googleapis.com/v1/token?key='+cfg.key,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+cfg.rt});j=await r.json();if(!j.id_token)throw 0;tok=j.id_token}
  localStorage.avitaCloud=JSON.stringify(cfg);
  const c=JSON.parse(atob(tok.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
- if(c.role==='register'||c.role==='accountant'){role=c.role[0].toUpperCase()+c.role.slice(1);$('#role').disabled=true}}
+ let r0='';try{r0=await(await fetch(cfg.url.replace(/\/$/,'')+'/roles/'+(c.user_id||c.sub)+'.json?auth='+tok)).json()}catch(e){}
+ if(r0==='register'||r0==='accountant'){role=r0[0].toUpperCase()+r0.slice(1);$('#role').disabled=true}}
 function loop(){clearInterval(tm);tm=setInterval(async()=>{try{await auth();conn()}catch(e){}},3000000)}
 async function start(){try{await auth();await pull(true);ready=1;conn();loop()}catch(e){st='q';pill()}}
 function cloudUI(){$('#mb').innerHTML='<h3>Cloud sync (Firebase)</h3><label>Realtime Database URL</label><input type="text" id="cu" placeholder="https://xxx-default-rtdb.firebaseio.com" value="'+(cfg?cfg.url:'')+'"><label>Web API key</label><input type="text" id="ck" value="'+(cfg?cfg.key:'')+'"><label>Email</label><input type="text" id="ce"><label>Password</label><input type="password" id="cp"><div class="g2" style="margin-top:10px"><button class="b s" onclick="cm()">Cancel</button><button class="b" onclick="conCloud()">Test & Connect</button></div>';$('#modal').classList.add('on')}
