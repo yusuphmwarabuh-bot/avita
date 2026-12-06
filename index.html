@@ -1,18 +1,18 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>AVITA CASHEWS Operations</title>
-<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#14532d">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0f6a2e">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
-:root{--bg:#f1f5f2;--card:#fff;--tx:#0f172a;--mu:#64748b;--g:#14532d;--g2:#166534;--ac:#d4a017;--bd:#d9e2dc;--bad:#b91c1c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1410;--card:#13211a;--tx:#e8f0ea;--mu:#94a3a0;--g:#22c55e;--g2:#16a34a;--bd:#24382d;--bad:#f87171}}
+:root{--bg:#cfe9fb;--card:#fff;--tx:#0b2a3d;--mu:#4f6f85;--g:#0f6a2e;--g2:#157a35;--ac:#f0a020;--hd:#0f6a2e;--bd:#a9d3ee;--bad:#b91c1c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#082235;--card:#0f3350;--tx:#e8f4fd;--mu:#9bb8cc;--g:#1a9a45;--g2:#1e9a42;--hd:#0b4d24;--bd:#1d4a6b;--bad:#f87171}}
 *{box-sizing:inherit}html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
-header{background:#14532d;color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+header{background:var(--hd);border-bottom:3px solid var(--ac);color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
 header b{font-size:16px}header small{display:block;opacity:.8;font-size:11px}
-.logo{width:40px;height:40px;border-radius:10px;background:#0f3d22;display:grid;place-items:center;font-size:22px;overflow:hidden}
+.logo{width:46px;height:46px;border-radius:12px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:22px;overflow:hidden}
 .logo img{width:100%;height:100%;object-fit:cover}
 select,input,button{font:inherit}
-.sel{margin-left:auto;background:#0f3d22;color:#fff;border:1px solid #2f6f48;border-radius:8px;padding:6px}
+.sel{margin-left:auto;background:rgba(0,0,0,.25);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:8px;padding:6px}
 main{padding:12px;max-width:520px;margin:auto}
 .c{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:12px}
 h3{margin:0 0 8px;font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu)}
@@ -39,8 +39,9 @@ nav button{flex:1;border:0;background:none;color:var(--mu);padding:10px 0;font-s
 <nav id="nv"></nav>
 <script>
 // Logo: place 1000374054.jpg beside this file (or change LOGO below). Falls back to a leaf emoji.
-const LOGO='1000374054.jpg';
+const LOGO='logo.png';
 (()=>{const i=new Image();i.onload=()=>{$('#lg').innerHTML='';$('#lg').append(i)};i.src=LOGO})();
+const CL=new Image();CL.onload=()=>{if(tab==='rep')drawCard()};CL.src=LOGO;
 const $=s=>document.querySelector(s);
 const N=(n,d=1)=>(+n||0).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const RECOV=['Staff Advances & Allowances','Customer Refunds / Loans'];
@@ -141,7 +142,7 @@ function setRate(){if(role==='Viewer'){toast('Read-only');return}ask(()=>{$('#mb
 function setPin(){if(role==='Viewer'){toast('Read-only');return}ask(()=>{$('#mb').innerHTML='<h3>New PIN</h3><input type="password" id="np"><button class="b" style="margin-top:10px" onclick="if($(\'#np\').value.length>=4){S.pin=$(\'#np\').value;save();cm();toast(\'PIN updated\')}else toast(\'Min 4 digits\')">Save</button>';$('#modal').classList.add('on')})}
 function vTrend(){const ds=last5(date);if(!ds.length)return'<div class="c">No data</div>';const mx=Math.max(...ds.map(d=>D(d).kg));const W=360,H=240,bw=44,gap=(W-bw*ds.length)/(ds.length+1);
  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;ds.forEach((d,i)=>{const kg=D(d).kg,h=kg/mx*150,x=gap+i*(bw+gap),y=190-h;
- s+=`<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="6" fill="${d===date?'#d4a017':'#16a34a'}"/><text x="${x+bw/2}" y="${y-5}" font-size="10" text-anchor="middle" fill="currentColor">${N(kg)}</text><text x="${x+bw/2}" y="208" font-size="10" text-anchor="middle" fill="currentColor">${d.slice(5)}</text>`;
+ s+=`<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="6" fill="${d===date?'#eb8806':'#1f8a3a'}"/><text x="${x+bw/2}" y="${y-5}" font-size="10" text-anchor="middle" fill="currentColor">${N(kg)}</text><text x="${x+bw/2}" y="208" font-size="10" text-anchor="middle" fill="currentColor">${d.slice(5)}</text>`;
  if(i){const pk=D(ds[i-1]).kg;s+=`<text x="${x-gap/2}" y="${y-22}" font-size="18" text-anchor="middle" fill="${kg>=pk?'#16a34a':'#b91c1c'}">${kg>=pk?'↑':'↓'}</text>`}});
  return feed()+`<div class="c"><h3>Cashew weight trend · last ${ds.length} active days</h3>${s}</svg></div>`}
 function vExp(){const gross=Object.values(S.days).reduce((a,d)=>a+d.kg*S.rate,0);const op=S.exp.filter(e=>!RECOV.includes(e.cat)).reduce((a,e)=>a+e.amt,0),rc=S.exp.filter(e=>RECOV.includes(e.cat)).reduce((a,e)=>a+e.amt,0);
@@ -158,15 +159,15 @@ function vRep(){return`<div class="c"><h3>Customer receiving report</h3><input t
  <button class="b" style="margin-top:8px" onclick="dl()">⬇ Download PNG card</button><div class="g2" style="margin-top:8px"><button class="b s" onclick="navigator.clipboard.writeText(waText(date)).then(()=>toast('Copied'))">Copy WhatsApp text</button><button class="b w" onclick="window.open('https://wa.me/?text='+encodeURIComponent(waText(date)))">Share on WhatsApp</button></div>
  <div class="g2" style="margin-top:8px"><button class="b s" onclick="navigator.clipboard.writeText(monthText()).then(()=>toast('Copied'))">Copy monthly text</button><button class="b w" onclick="window.open('https://wa.me/?text='+encodeURIComponent(monthText()))">Share monthly</button></div>
  <button class="b s" style="margin-top:8px" onclick="xl()">📊 Export .xlsx workbook</button></div>`}
-function drawCard(){const cv=$('#cv'),g=cv.getContext('2d'),x=D(date),v=dod(date);g.fillStyle='#1e293b';g.fillRect(0,0,1200,675);g.fillStyle='#14532d';g.fillRect(0,0,1200,110);
- g.fillStyle='#d4a017';g.beginPath();g.arc(70,55,34,0,7);g.fill();g.fillStyle='#fff';g.font='bold 34px sans-serif';g.fillText('AVITA CASHEWS',125,52);g.font='20px sans-serif';g.fillText('CUSTOMER RECEIVING REPORT',125,86);g.textAlign='right';g.font='bold 28px sans-serif';g.fillText(fd(date),1160,65);g.textAlign='left';
- [['TOTAL WEIGHT',N(x.kg)+' kg'],['NUMBER OF CUSTOMERS',x.cust+' farmers'],['TOTAL AMOUNT',N(x.kg*S.rate,0)+' TZS']].forEach(([l,t],i)=>{g.fillStyle='#166534';g.fillRect(30+i*390,130,360,95);g.fillStyle='#bbf7d0';g.font='16px sans-serif';g.fillText(l,45+i*390,160);g.fillStyle='#fff';g.font='bold 32px sans-serif';g.fillText(t,45+i*390,205)});
+function drawCard(){const cv=$('#cv'),g=cv.getContext('2d'),x=D(date),v=dod(date);g.fillStyle='#0f2a40';g.fillRect(0,0,1200,675);g.fillStyle='#0f6a2e';g.fillRect(0,0,1200,110);g.fillStyle='#f0a020';g.fillRect(0,106,1200,4);
+ if(CL.complete&&CL.naturalWidth){g.save();g.beginPath();g.arc(62,55,44,0,7);g.clip();g.drawImage(CL,18,11,88,88);g.restore()}else{g.fillStyle='#d4a017';g.beginPath();g.arc(70,55,34,0,7);g.fill()}g.fillStyle='#fff';g.font='bold 34px sans-serif';g.fillText('AVITA CASHEWS',125,52);g.font='20px sans-serif';g.fillText('CUSTOMER RECEIVING REPORT',125,86);g.textAlign='right';g.font='bold 28px sans-serif';g.fillText(fd(date),1160,65);g.textAlign='left';
+ [['TOTAL WEIGHT',N(x.kg)+' kg'],['NUMBER OF CUSTOMERS',x.cust+' farmers'],['TOTAL AMOUNT',N(x.kg*S.rate,0)+' TZS']].forEach(([l,t],i)=>{g.fillStyle='#157a35';g.fillRect(30+i*390,130,360,95);g.fillStyle='#bbf7d0';g.font='16px sans-serif';g.fillText(l,45+i*390,160);g.fillStyle='#fff';g.font='bold 32px sans-serif';g.fillText(t,45+i*390,205)});
  g.fillStyle='#e2e8f0';g.font='bold 18px sans-serif';g.fillText('CASHEW WEIGHT TREND',30,260);const ds=last5(date),mx=Math.max(1,...ds.map(d=>D(d).kg));const bw=70,gp=(700-bw*ds.length)/(ds.length+1);
- ds.forEach((d,i)=>{const k=D(d).kg,h=k/mx*220,bx=30+gp+i*(bw+gp),by=560-h;g.fillStyle=d===date?'#d4a017':'#22c55e';g.fillRect(bx,by,bw,h);g.fillStyle='#fff';g.font='15px sans-serif';g.textAlign='center';g.fillText(N(k),bx+bw/2,by-8);g.fillText(d.slice(5),bx+bw/2,582);
+ ds.forEach((d,i)=>{const k=D(d).kg,h=k/mx*220,bx=30+gp+i*(bw+gp),by=560-h;g.fillStyle=d===date?'#f0bc42':'#2fbf5a';g.fillRect(bx,by,bw,h);g.fillStyle='#fff';g.font='15px sans-serif';g.textAlign='center';g.fillText(N(k),bx+bw/2,by-8);g.fillText(d.slice(5),bx+bw/2,582);
  if(i){const pk=D(ds[i-1]).kg;g.font='bold 26px sans-serif';g.fillStyle=k>=pk?'#4ade80':'#f87171';g.fillText(k>=pk?'↑':'↓',bx-gp/2,by-28)}g.textAlign='left'});
- g.fillStyle='#14532d';g.fillRect(770,250,400,330);g.fillStyle='#bbf7d0';g.font='16px sans-serif';g.fillText('WEIGHT CHANGE',790,285);g.fillStyle=v.ch>=0?'#4ade80':'#f87171';g.font='bold 40px sans-serif';g.fillText((v.ch>=0?'+':'')+N(v.pc,2)+'%',790,332);g.fillStyle='#fff';g.font='20px sans-serif';g.fillText((v.ch>=0?'INCREASE: ':'DECREASE: ')+N(Math.abs(v.ch))+' kg',790,365);
+ g.fillStyle='#0f6a2e';g.fillRect(770,250,400,330);g.fillStyle='#bbf7d0';g.font='16px sans-serif';g.fillText('WEIGHT CHANGE',790,285);g.fillStyle=v.ch>=0?'#4ade80':'#f87171';g.font='bold 40px sans-serif';g.fillText((v.ch>=0?'+':'')+N(v.pc,2)+'%',790,332);g.fillStyle='#fff';g.font='20px sans-serif';g.fillText((v.ch>=0?'INCREASE: ':'DECREASE: ')+N(Math.abs(v.ch))+' kg',790,365);
  g.fillStyle='#bbf7d0';g.font='16px sans-serif';g.fillText('DRYER QUANTITY',790,415);g.fillStyle='#fff';g.font='22px sans-serif';g.fillText('Dryer A = '+N(x.dA)+' kg',790,452);g.fillText('Dryer B = '+N(x.dB)+' kg',790,486);if(x.un>0)g.fillText('Unassigned = '+N(x.un)+' kg',790,520);
- g.fillStyle='#14532d';g.fillRect(0,610,1200,65);g.fillStyle='#fff';g.font='bold 28px sans-serif';g.textAlign='center';g.fillText('AVERAGE WEIGHT = '+(x.cust?N(x.kg/x.cust,2):'0.00')+' kg/customer',600,652);g.textAlign='left'}
+ g.fillStyle='#0f6a2e';g.fillRect(0,610,1200,65);g.fillStyle='#fff';g.font='bold 28px sans-serif';g.textAlign='center';g.fillText('AVERAGE WEIGHT = '+(x.cust?N(x.kg/x.cust,2):'0.00')+' kg/customer',600,652);g.textAlign='left'}
 function dl(){$('#cv').toBlob(b=>{const f=new File([b],'avita-'+date+'.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{})}else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click()}})}
 function xl(){if(!window.XLSX){toast('XLSX lib not loaded');return}const ds=Object.keys(S.days).sort();
  const inc=[['Date','Customers','Weight kg','Amount TZS','Dryer A','Dryer B','Unassigned']].concat(ds.map((d,i)=>{const x=S.days[d];return[d,x.cust,x.kg,{t:'n',f:`C${i+2}*${S.rate}`},x.dA,x.dB,x.un]}));
