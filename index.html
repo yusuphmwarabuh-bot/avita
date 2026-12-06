@@ -57,7 +57,7 @@ e(25,RECOV[1],'Customer loan refund',45000),e(25,RECOV[0],'Mr. Andrea',20000),e(
 e(28,RECOV[0],'Dotto advance',10000),e(28,RECOV[0],'Johaness advance',10000),e(28,OPS[3],'Other expenses 28 Nov',88500)];
 return{rate:400,pin:'1234',days,exp,audit:[],feed:['Seed data loaded (17 Nov – 4 Dec 2026)']}}
 let S;try{S=JSON.parse(localStorage.avita)}catch(e){}if(!S)S=seed();
-let role='Viewer',tab='today',date='2026-12-04',pinUntil=0,shows='';
+let role='Viewer',tab='today',date=(d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))(new Date()),pinUntil=0,shows='';
 let cfg;try{cfg=JSON.parse(localStorage.avitaCloud)}catch(e){}
 let tok='',st=cfg?'q':'l',cache={},aSent=0,ready=0,es,tm;
 const bd=()=>({l:'● Local only',q:'⏳ Offline • Queued',s:'⟳ Syncing...',o:'● Online • Live Synced'})[st];
@@ -108,9 +108,9 @@ function edit(sec,prot,field,old,nw,fn){
  if(prot&&Date.now()>pinUntil)ask(()=>go(true));else go(prot)}
 const lockedDay=()=>D(date).locked;
 function setDay(field,val){const d=D(date);const old=d[field];
- edit('Register',lockedDay(),field,old,val,()=>{const x=S.days[date]=D(date);x[field]=val;if(x.mode==='t')x.kg=x.pages.reduce((a,b)=>a+b,0)})}
+ edit('Register',lockedDay(),field,old,val,()=>{const x=S.days[date]=D(date);x[field]=val;if(x.mode==='t')x.kg=+x.pages.reduce((a,b)=>a+b,0).toFixed(2)})}
 function addMid(){const kg=+$('#mk').value||0,c=+$('#mc').value||0;cm();const d=D(date);
- edit('Register',lockedDay(),'mid-day add',d.kg,d.kg+kg,()=>{const x=S.days[date]=D(date);x.kg=+(x.kg+kg).toFixed(2);x.cust+=c;if(x.mode==='t')x.pages[3]+=kg})}
+ edit('Register',lockedDay(),'mid-day add',d.kg,d.kg+kg,()=>{const x=S.days[date]=D(date);x.kg=+(x.kg+kg).toFixed(2);x.cust+=c;if(x.mode==='t')x.pages[3]=+(x.pages[3]+kg).toFixed(2)})}
 function mid(){$('#mb').innerHTML='<h3>Quick mid-day adjustment</h3><label>Add weight (kg)</label><input type="number" id="mk" inputmode="decimal" value="0"><label>Add customers</label><input type="number" id="mc" inputmode="numeric" value="1"><div class="g2" style="margin-top:10px"><button class="b s" onclick="cm()">Cancel</button><button class="b" onclick="addMid()">Add</button></div>';$('#modal').classList.add('on')}
 function dod(d){const p=prevOf(d);const cur=D(d).kg;if(!p)return{p:null,ch:0,pc:0};const pv=D(p).kg;return{p,ch:cur-pv,pc:(cur-pv)/pv*100}}
 function render(){
@@ -125,7 +125,7 @@ function vToday(){const d=D(date),tot=d.kg*S.rate,df=d.kg-d.dA-d.dB-d.un,v=dod(d
  <div class="row"><span>vs previous active day${v.p?' ('+v.p+')':''}</span><b style="color:${v.ch>=0?'var(--g2)':'var(--bad)'}">${v.ch>=0?'↑ +':'↓ '}${N(v.pc,2)}% (${N(Math.abs(v.ch))} kg)</b></div></div>
  <div class="c"><h3>Customers (farmers)</h3><div class="step"><button class="b s" ${ro} onclick="setDay('cust',Math.max(0,${d.cust}-1))">−1</button><input type="number" ${ro} value="${d.cust}" onchange="setDay('cust',+this.value)"><button class="b" ${ro} onclick="setDay('cust',${d.cust}+1)">+1</button></div>
  <h3 style="margin-top:12px">Weight</h3><div class="g2"><button class="b ${d.mode==='d'?'':'s'}" ${ro} onclick="setDay('mode','d')">Direct kg</button><button class="b ${d.mode==='t'?'':'s'}" ${ro} onclick="setDay('mode','t')">Tally pages</button></div>
- ${d.mode==='d'?`<label>Total weight (kg)</label><input type="number" inputmode="decimal" step="0.1" ${ro} value="${d.kg}" onchange="setDay('kg',+this.value)">`:
+ ${d.mode==='d'?`<label>Total weight (kg)</label><input type="number" inputmode="decimal" step="0.1" ${ro} value="${+(+d.kg).toFixed(2)}" onchange="setDay('kg',+this.value)">`:
  d.pages.map((p,i)=>`<label>Page ${i+1} (kg) → ${N(p*S.rate,0)} TZS</label><input type="number" inputmode="decimal" ${ro} value="${p}" onchange="pg(${i},+this.value)">`).join('')}
  <button class="b s" style="margin-top:10px" ${ro} onclick="mid()">⚡ Quick mid-day adjustment</button></div>
  <div class="c"><h3>Dryer allocation</h3><div class="g3"><div><label>Dryer A kg</label><input type="number" ${ro} value="${d.dA}" onchange="setDay('dA',+this.value)"></div><div><label>Dryer B kg</label><input type="number" ${ro} value="${d.dB}" onchange="setDay('dB',+this.value)"></div><div><label>Unassigned</label><input type="number" ${ro} value="${d.un}" onchange="setDay('un',+this.value)"></div></div>
